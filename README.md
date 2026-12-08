@@ -16,7 +16,7 @@ DeadDrop is a browser-based, offline-first prototype based on the **DeadDrop / P
 
 ## Requirements
 
-- Node.js 18+ (Node 20 or 22 LTS is a good choice).
+- Node.js 22+.
 - A modern browser with IndexedDB and Web Crypto support.
 - HTTPS for camera access and PWA deployment. `localhost` is treated as a secure context for local development.
 - Two phones for the complete QR handover demo.
@@ -25,10 +25,18 @@ DeadDrop is a browser-based, offline-first prototype based on the **DeadDrop / P
 
 ```bash
 npm install
-npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). The camera scanner works on `localhost`; a phone accessing your development computer over the local network generally needs an HTTPS tunnel or an HTTPS deployment for camera access.
+Copy `.env.example` to `.env` and set your Supabase project URL, publishable key and JWKS URL. Keep any Supabase secret key only in the server environment; it is not needed by the current API routes.
+
+Run the frontend and API in separate terminals:
+
+```bash
+npm run dev
+npm run api:dev
+```
+
+Open the local URL printed by Vite (normally `http://localhost:5173`). The API listens on `http://127.0.0.1:3001`; `GET /api/health` is public and `GET /api/me` requires a Supabase user access token in the `Authorization: Bearer ...` header. The offline app does not yet sign users in or call these endpoints. The camera scanner works on `localhost`; a phone accessing your development computer over the local network generally needs an HTTPS tunnel or an HTTPS deployment for camera access.
 
 ## Build for deployment
 
@@ -37,7 +45,7 @@ npm run build
 npm run preview
 ```
 
-Deploy the contents of `dist/` to a static hosting provider with HTTPS enabled. No backend server is required for the included prototype.
+Deploy the contents of `dist/` to a static hosting provider with HTTPS enabled. The optional Node API must be deployed separately with the Supabase environment variables configured server-side. Set `API_HOST=0.0.0.0` where the hosting platform requires the API to bind to all interfaces.
 
 ### Offline install / cache setup
 
@@ -91,6 +99,8 @@ DeadDrop/
 ├── package.json
 ├── README.md
 ├── vite.config.js
+├── server/
+│   └── index.js
 ├── public/
 │   ├── manifest.webmanifest
 │   ├── sw.js
@@ -106,7 +116,8 @@ DeadDrop/
 
 ## Data and security notes
 
-- **No backend / no account:** all application records in this build are stored in the current browser's IndexedDB.
+- **Local records:** application records in this prototype are stored in the current browser's IndexedDB. The separate API scaffold verifies Supabase user tokens but is not yet connected to app data or sign-in.
+- **Supabase credentials:** only the publishable key belongs in client-side code. Keep `SUPABASE_SECRET_KEY` out of the browser and source control; the current API does not require it.
 - **Private keys:** generated as ECDSA P-256 keys; the private key is re-imported as non-extractable before it is persisted. Public JWKs are shared for verification.
 - **Trust model:** importing an identity QR adds its public key to the local trusted roster. This is trust-on-first-use, not a centralized identity authority. Verify a teammate's identity out of band before trusting it.
 - **Report signature:** the sender signs a canonical JSON representation of the incident envelope. The receiver verifies that exact content.
