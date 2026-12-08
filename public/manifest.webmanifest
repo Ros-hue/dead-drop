@@ -1,0 +1,13 @@
+{
+  "name": "DeadDrop — Offline Incident System",
+  "short_name": "DeadDrop",
+  "description": "Offline-first incident reporting and QR handover system.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c1423",
+  "theme_color": "#0c1423",
+  "icons": [
+    { "src": "/icons/deaddrop.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
